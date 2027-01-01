@@ -1,0 +1,302 @@
+:root {
+  --ink: #14111d;
+  --cream: #f7f1e1;
+  --teal: #2ec4b6;
+  --cobalt: #3a86ff;
+  --green: #2ecc71;
+  --crimson: #ff3b5c;
+  --gold: #ffb703;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: "Pixelify Sans", sans-serif;
+  overflow: hidden;
+}
+
+#game,
+#game canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel,
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lobby,
+.receipt,
+.hud-top,
+.hud-bottom,
+.actions,
+button,
+input,
+.comic,
+.wire {
+  pointer-events: auto;
+}
+
+.lobby {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 48px;
+  background: linear-gradient(180deg, rgba(20, 17, 29, 0.55), rgba(20, 17, 29, 0.82));
+}
+
+.kicker {
+  font-family: "Silkscreen", sans-serif;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-family: "Silkscreen", sans-serif;
+  font-size: clamp(28px, 5vw, 52px);
+  margin: 0 0 10px;
+  color: var(--cream);
+  text-shadow: 0 0 12px rgba(46, 196, 182, 0.55);
+}
+
+.hook {
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 0 0 18px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 920px;
+}
+
+.steps article {
+  background: rgba(20, 17, 29, 0.72);
+  border: 2px solid #3a3354;
+  padding: 10px 12px;
+}
+
+.steps span {
+  font-family: "Silkscreen", sans-serif;
+  color: var(--gold);
+}
+
+.steps h2 {
+  margin: 4px 0;
+  font-size: 16px;
+}
+
+.steps p,
+.cast,
+.role,
+.weather,
+.error {
+  margin: 0;
+  font-size: 14px;
+}
+
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.maya {
+  color: var(--teal);
+}
+.dev {
+  color: var(--cobalt);
+}
+.vex {
+  color: var(--crimson);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+button,
+input {
+  font-family: "Silkscreen", sans-serif;
+  background: var(--teal);
+  color: var(--ink);
+  border: 0;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+button.ghost,
+#btn-demo {
+  background: transparent;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+}
+
+#btn-join,
+#price-up,
+#wire-btn {
+  background: var(--cobalt);
+  color: white;
+}
+
+#loan-btn,
+#price-down {
+  background: var(--crimson);
+  color: white;
+}
+
+input {
+  width: 92px;
+  background: #0b0910;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  text-transform: uppercase;
+}
+
+.join {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-top,
+.hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-top {
+  top: 10px;
+}
+
+.hud-bottom {
+  bottom: 10px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.pill {
+  background: rgba(20, 17, 29, 0.82);
+  border: 2px solid #3a3354;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.pill b,
+.clock b,
+.cash b {
+  font-family: "Silkscreen", sans-serif;
+}
+
+.cash b {
+  color: var(--green);
+}
+
+.clock b {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.comic,
+.wire {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 17, 29, 0.92);
+  border: 2px solid var(--gold);
+  padding: 8px 14px;
+  max-width: 720px;
+  animation: slide 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wire {
+  border-color: var(--crimson);
+  top: 108px;
+}
+
+.price-wheel {
+  display: flex;
+  gap: 6px;
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px;
+  background: rgba(20, 17, 29, 0.88);
+}
+
+.receipt h2 {
+  font-family: "Silkscreen", sans-serif;
+  color: var(--gold);
+}
+
+#receipt-body {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 16px 18px;
+  min-width: 320px;
+  margin-bottom: 16px;
+}
+
+#receipt-body .net {
+  margin-top: 8px;
+  border-top: 2px solid var(--ink);
+  padding-top: 8px;
+}
+
+.error {
+  color: var(--crimson);
+  min-height: 1.2em;
+  margin-top: 10px;
+}
+
+@keyframes slide {
+  from {
+    transform: translate(-50%, -24px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 800px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .lobby {
+    padding: 18px;
+    overflow: auto;
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GRIDLOCK: NIGHT MARKET</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <section id="lobby" class="panel lobby">
+      <p class="kicker">SOUTH GATE · 4:00 SHIFT</p>
+      <h1>GRIDLOCK: NIGHT MARKET</h1>
+      <p class="hook">
+        Two screens. One $40 bankroll. Four minutes to build a neon street-food booth and clear $100
+        net cash before the City Inspector shuts down the block.
+      </p>
+      <div class="steps">
+        <article>
+          <span>01</span>
+          <h2>HAUL & BUILD</h2>
+          <p>Carry scrap or pro gear onto the Plaza Pad to construct your booth.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h2>SCOUT & PRICE</h2>
+          <p>Spy on Vex Corp's prices and adjust yours live as crowds surge.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h2>HIT $100 BY 0:00</h2>
+          <p>Survive blackouts and price wars to win your permanent license.</p>
+        </article>
+      </div>
+      <div class="cast">
+        <div><b class="maya">MAYA</b> Ops / Builder · teal jumpsuit · lift, weld, cook</div>
+        <div><b class="dev">DEV</b> CFO / Scout · cobalt jacket · prices, wires, Vex intel</div>
+        <div><b class="vex">VEX</b> Rival across the east alley · crimson pod</div>
+      </div>
+      <div class="actions">
+        <button id="btn-create">CREATE BOOTH</button>
+        <div class="join">
+          <input id="join-code" maxlength="4" placeholder="CODE" spellcheck="false" />
+          <button id="btn-join">JOIN</button>
+        </div>
+        <button id="btn-demo" class="ghost">1-SCREEN TEST MODE</button>
+      </div>
+      <p id="lobby-error" class="error"></p>
+    </section>
+
+    <section id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="pill">BOOTH <b id="hud-code">----</b></div>
+        <div class="pill cash">BANK <b id="hud-cash">$40.00</b></div>
+        <div class="pill clock"><b id="hud-clock">4:00</b></div>
+        <div class="pill">MENU <b id="hud-price">$4.00</b></div>
+        <div class="pill vex">VEX <b id="hud-vex">$4.00</b></div>
+        <div class="pill">STOCK <b id="hud-stock">0</b></div>
+      </div>
+      <div id="comic" class="comic hidden"></div>
+      <div id="wire-banner" class="wire hidden"></div>
+      <div class="hud-bottom">
+        <div id="hud-role" class="role"></div>
+        <div id="hud-weather" class="weather"></div>
+        <div class="price-wheel">
+          <button id="price-down">Q −$0.50</button>
+          <button id="price-up">R +$0.50</button>
+          <button id="wire-btn">CONFIRM WIRE</button>
+          <button id="loan-btn">LOAN +$15</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="receipt" class="panel receipt hidden">
+      <p class="kicker">CITY INSPECTOR BELL</p>
+      <h2 id="receipt-rank">RANK C</h2>
+      <div id="receipt-body"></div>
+      <button id="again-btn">PLAY AGAIN — SAME ROOM</button>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
