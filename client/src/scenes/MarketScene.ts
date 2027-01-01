@@ -10,10 +10,9 @@ import {
   emptyInput,
   type GameSnapshot,
   type PlayerInput,
-  type Role,
 } from "@gridlock/shared";
 import { SoundFX, startMusic, unlockAudio } from "../audio/SoundFX";
-import { tileTexture } from "../gfx/PixelTextureFactory";
+import { floorKey, placeMarketDecor, tileTexture } from "../gfx/PixelTextureFactory";
 import type { Session } from "../net/Session";
 import { el, formatClock, money, show } from "../ui/overlay";
 
@@ -27,8 +26,11 @@ export class MarketScene extends Phaser.Scene {
   private map = buildMarketMap();
   private tiles: Phaser.GameObjects.Image[][] = [];
   private playerSprites = new Map<string, Phaser.GameObjects.Sprite>();
+  private playerShadows = new Map<string, Phaser.GameObjects.Image>();
   private carrySprites = new Map<string, Phaser.GameObjects.Image>();
   private customerSprites = new Map<number, Phaser.GameObjects.Sprite>();
+  private customerShadows = new Map<number, Phaser.GameObjects.Image>();
+  private customerPrev = new Map<number, { x: number; y: number }>();
   private bubbleTexts = new Map<number, Phaser.GameObjects.Text>();
   private booth!: Phaser.GameObjects.Image;
   private vex!: Phaser.GameObjects.Sprite;
@@ -43,6 +45,7 @@ export class MarketScene extends Phaser.Scene {
   private follow?: Phaser.GameObjects.Sprite;
   private compass!: Phaser.GameObjects.Text;
   private holdRing!: Phaser.GameObjects.Graphics;
+  private steam!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   constructor() {
     super("market");
@@ -58,11 +61,13 @@ export class MarketScene extends Phaser.Scene {
     this.map = buildMarketMap();
     this.snap = this.session.snapshot();
     this.drawMap();
+    placeMarketDecor(this);
     this.booth = this.add.image(17 * TILE + 8, 19 * TILE, "booth_none_none_0_0").setDepth(6);
     if (this.renderer.type === Phaser.WEBGL) {
       this.booth.enableFilters();
-      this.booth.filters?.internal.addGlow(0xffb703, 2, 0, 1);
+      this.booth.filters?.internal.addGlow(0xffb703, 2, 0, 1).setPaddingOverride(null);
     }
+    this.add.image(31 * TILE, 13 * TILE, "shadow").setDepth(7);
     this.vex = this.add.sprite(31 * TILE, 12 * TILE, "vex").setDepth(8);
     this.holdRing = this.add.graphics().setDepth(30);
 
@@ -71,11 +76,22 @@ export class MarketScene extends Phaser.Scene {
       y: -10,
       lifespan: 1600,
       speedY: { min: 50, max: 90 },
-      quantity: 2,
-      frequency: 30,
-      alpha: { start: 0.5, end: 0 },
+      quantity: 1,
+      frequency: 46,
+      alpha: { start: 0.32, end: 0 },
     });
     this.rain.setDepth(40);
+
+    this.steam = this.add.particles(0, 0, "steam", {
+      lifespan: 700,
+      speedY: { min: -18, max: -8 },
+      speedX: { min: -6, max: 6 },
+      scale: { start: 0.7, end: 1.4 },
+      alpha: { start: 0.7, end: 0 },
+      frequency: 140,
+      emitting: false,
+    });
+    this.steam.setDepth(14);
 
     this.sparks = this.add.particles(0, 0, "spark", {
       lifespan: 280,
@@ -97,9 +113,9 @@ export class MarketScene extends Phaser.Scene {
 
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
     this.cameras.main.setZoom(3);
-    this.cameras.main.setBackgroundColor("#14111D");
+    this.cameras.main.setBackgroundColor("#2C354D");
     if (this.renderer.type === Phaser.WEBGL) {
-      this.cameras.main.filters.internal.addVignette(0.5, 0.5, 0.85, 0.4);
+      this.cameras.main.filters.internal.addVignette(0.5, 0.5, 0.95, 0.16);
     }
 
     const kb = this.input.keyboard!;
@@ -142,9 +158,10 @@ export class MarketScene extends Phaser.Scene {
       this.tiles[ty] = [];
       for (let tx = 0; tx < MAP_W; tx++) {
         const tile = this.map.grid[ty][tx];
-        const key = tile === Tile.FLOOR ? `tile_floor_${(tx * 3 + ty) % 3}` : tileTexture(tile, false, 0);
+        const key = tile === Tile.FLOOR ? floorKey(tx, ty) : tileTexture(tile, false, 0, 2, tx, ty);
         const img = this.add.image(tx * TILE + 8, ty * TILE + 8, key);
         img.setDepth(tile === Tile.WALL || tile === Tile.FENCE ? 3 : 1);
+        img.setVertexRoundMode("fullAuto");
         this.tiles[ty][tx] = img;
       }
     }
@@ -222,69 +239,98 @@ export class MarketScene extends Phaser.Scene {
         if (pallet?.taken) tile = Tile.FLOOR;
         const key =
           tile === Tile.FLOOR
-            ? `tile_floor_${(tx * 3 + ty) % 3}`
-            : tileTexture(tile, this.snap.gateOpen, water, crate?.hp ?? 2);
+            ? floorKey(tx, ty)
+            : tileTexture(tile, this.snap.gateOpen, water, crate?.hp ?? 2, tx, ty);
         this.tiles[ty][tx].setTexture(key);
       }
     }
 
     const boothKey = `booth_${this.snap.booth.frame}_${this.snap.booth.power}_${this.snap.booth.open ? 1 : 0}_${this.snap.booth.neon ? 1 : 0}`;
     if (this.textures.exists(boothKey)) this.booth.setTexture(boothKey);
+    this.booth.setVisible(this.snap.booth.frame !== "none" || this.snap.booth.open);
+    if (this.snap.booth.open) {
+      this.steam.startFollow(this.booth, 0, -18);
+      if (!this.steam.emitting) this.steam.start();
+    } else if (this.steam.emitting) {
+      this.steam.stop();
+    }
 
+    const walkFrame = Math.floor(this.time.now / 160) % 2;
     for (const p of this.snap.players) {
       let spr = this.playerSprites.get(p.id);
-      const frame = `${p.role}_${p.dir}_${p.moving ? Math.floor(this.time.now / 160) % 2 : 0}`;
+      const stride = p.moving ? walkFrame : 0;
+      const frame =
+        p.carrying !== "none" ? `${p.role}_${p.dir}_lift` : `${p.role}_${p.dir}_${stride}`;
       if (!spr) {
         spr = this.add.sprite(p.x, p.y, frame).setDepth(10);
         this.playerSprites.set(p.id, spr);
+        this.playerShadows.set(p.id, this.add.image(p.x, p.y + 10, "shadow").setDepth(8));
       }
       spr.setTexture(this.textures.exists(frame) ? frame : `${p.role}_down_0`);
-      spr.setPosition(p.x, p.y);
+      const bob = p.moving && stride === 1 ? 1 : 0;
+      spr.setPosition(p.x, p.y - bob);
       spr.setAlpha(p.connected ? 1 : 0.4);
+      this.playerShadows.get(p.id)?.setPosition(p.x, p.y + 10);
       if (p.carrying !== "none") {
         let item = this.carrySprites.get(p.id);
         if (!item) {
-          item = this.add.image(p.x, p.y - 18, `item_${p.carrying}`).setDepth(12);
+          item = this.add.image(p.x, p.y - 20, `item_${p.carrying}`).setDepth(12);
           this.carrySprites.set(p.id, item);
         }
         item.setTexture(`item_${p.carrying}`);
-        item.setPosition(p.x, p.y - 18);
+        item.setPosition(p.x, p.y - 20 - bob);
         item.setVisible(true);
       } else {
         this.carrySprites.get(p.id)?.setVisible(false);
       }
-      const local =
-        this.session.solo ? p.role === "maya" : p.role === this.session.localRole;
-      if (local) this.follow = spr;
+      const local = this.session.solo ? p.role === "maya" : p.role === this.session.localRole;
+      if (local && this.follow !== spr) {
+        this.follow = spr;
+        this.cameras.main.startFollow(spr, true, 0.12, 0.12);
+      }
     }
-    if (this.follow) this.cameras.main.startFollow(this.follow, true, 0.14, 0.14);
 
     const seen = new Set<number>();
     for (const c of this.snap.customers) {
       seen.add(c.id);
       let spr = this.customerSprites.get(c.id);
       if (!spr) {
-        spr = this.add.sprite(c.x, c.y, `cust_${c.id % 4}`).setDepth(9);
+        spr = this.add.sprite(c.x, c.y, `cust_${c.id % 4}_0`).setDepth(9);
         this.customerSprites.set(c.id, spr);
+        this.customerShadows.set(c.id, this.add.image(c.x, c.y + 10, "shadow").setDepth(8));
         const bubble = this.add
-          .text(c.x, c.y - 14, "", { fontFamily: "Pixelify Sans", fontSize: "10px", color: "#F7F1E1" })
+          .text(c.x, c.y - 16, "", { fontFamily: "Pixelify Sans", fontSize: "10px", color: "#F7F1E1" })
           .setOrigin(0.5)
           .setDepth(20);
         this.bubbleTexts.set(c.id, bubble);
       }
-      spr.setPosition(c.x, c.y);
+      const prev = this.customerPrev.get(c.id);
+      const dx = prev ? c.x - prev.x : 0;
+      const moving = Boolean(prev && (Math.abs(c.x - prev.x) > 0.2 || Math.abs(c.y - prev.y) > 0.2));
+      this.customerPrev.set(c.id, { x: c.x, y: c.y });
+      const facing = dx < -0.2 ? "left" : dx > 0.2 ? "right" : "";
+      const stride = moving ? walkFrame : 0;
+      const key = facing ? `cust_${c.id % 4}_${facing}_${stride}` : `cust_${c.id % 4}_${stride}`;
+      spr.setTexture(this.textures.exists(key) ? key : `cust_${c.id % 4}_0`);
+      spr.setPosition(c.x, c.y - (moving && stride === 1 ? 1 : 0));
+      this.customerShadows.get(c.id)?.setPosition(c.x, c.y + 10);
       const bubble = this.bubbleTexts.get(c.id)!;
-      bubble.setPosition(c.x, c.y - 16);
+      bubble.setPosition(c.x, c.y - 18);
       bubble.setText(c.bubble);
     }
     for (const [id, spr] of this.customerSprites) {
       if (!seen.has(id)) {
         spr.destroy();
+        this.customerShadows.get(id)?.destroy();
         this.bubbleTexts.get(id)?.destroy();
         this.customerSprites.delete(id);
+        this.customerShadows.delete(id);
+        this.customerPrev.delete(id);
         this.bubbleTexts.delete(id);
       }
     }
+
+    this.vex.setTexture(Math.floor(this.time.now / 420) % 2 ? "vex_1" : "vex");
 
     this.holdRing.clear();
     const scout = this.snap.scoutHold;

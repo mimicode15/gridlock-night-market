@@ -7,6 +7,7 @@ import { LocalSession } from "./net/LocalSession";
 import type { Session } from "./net/Session";
 import { el, show } from "./ui/overlay";
 import { unlockAudio } from "./audio/SoundFX";
+import { paintCastPortrait } from "./gfx/PixelTextureFactory";
 import "./styles.css";
 
 const game = new Phaser.Game({
@@ -14,15 +15,35 @@ const game = new Phaser.Game({
   parent: "game",
   width: 960,
   height: 640,
-  backgroundColor: "#14111D",
+  backgroundColor: "#2C354D",
   pixelArt: true,
   roundPixels: true,
+  render: {
+    sdfShapes: false,
+  },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   scene: [BootScene, LobbyScene, MarketScene],
 });
+
+function startCastPortraits(): void {
+  const portraits = Array.from(document.querySelectorAll<HTMLCanvasElement>("canvas.portrait"));
+  if (!portraits.length) return;
+  let frame = 0;
+  const paint = () => {
+    for (const canvas of portraits) {
+      const who = canvas.dataset.role;
+      if (who === "maya" || who === "dev" || who === "vex") paintCastPortrait(canvas, who, frame);
+    }
+    frame += 1;
+  };
+  paint();
+  window.setInterval(paint, 280);
+}
+
+startCastPortraits();
 
 let session: Session | null = null;
 

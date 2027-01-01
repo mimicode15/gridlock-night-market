@@ -1,11 +1,14 @@
 :root {
   --ink: #14111d;
+  --slate: #181d2d;
   --cream: #f7f1e1;
   --teal: #2ec4b6;
   --cobalt: #3a86ff;
   --green: #2ecc71;
   --crimson: #ff3b5c;
   --gold: #ffb703;
+  --bevel-hi: #f4e2a8;
+  --bevel-lo: #0b0910;
 }
 
 * {
@@ -56,8 +59,19 @@ input,
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 32px 48px;
-  background: linear-gradient(180deg, rgba(20, 17, 29, 0.55), rgba(20, 17, 29, 0.82));
+  padding: 24px 32px;
+  background: linear-gradient(180deg, rgba(24, 29, 45, 0.28), rgba(24, 29, 45, 0.62));
+}
+
+.title-card {
+  max-width: 980px;
+  background: var(--slate);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 2px var(--slate),
+    0 0 0 4px var(--gold),
+    6px 8px 0 rgba(11, 9, 16, 0.55);
+  padding: 22px 24px 18px;
 }
 
 .kicker {
@@ -90,8 +104,9 @@ h1 {
 }
 
 .steps article {
-  background: rgba(20, 17, 29, 0.72);
-  border: 2px solid #3a3354;
+  background: #121624;
+  border: 2px solid #455275;
+  box-shadow: inset 1px 1px 0 #5a6788, inset -1px -1px 0 #0b0910;
   padding: 10px 12px;
 }
 
@@ -117,8 +132,27 @@ h1 {
 .cast {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px;
   margin: 16px 0;
+}
+
+.cast-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #121624;
+  border: 2px solid #455275;
+  box-shadow: inset 1px 1px 0 #5a6788, 3px 3px 0 rgba(11, 9, 16, 0.45);
+  padding: 6px 10px 6px 6px;
+  min-width: 220px;
+}
+
+.portrait {
+  width: 48px;
+  height: 72px;
+  image-rendering: pixelated;
+  background: #2c354d;
+  border: 2px solid #ffb703;
 }
 
 .maya {
@@ -143,16 +177,32 @@ input {
   font-family: "Silkscreen", sans-serif;
   background: var(--teal);
   color: var(--ink);
-  border: 0;
+  border: 2px solid var(--ink);
   padding: 10px 14px;
   cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 var(--bevel-hi),
+    inset -2px -2px 0 #0e6f68,
+    3px 3px 0 rgba(11, 9, 16, 0.55);
+}
+
+button:active {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset 2px 2px 0 #0e6f68,
+    inset -2px -2px 0 var(--bevel-hi),
+    1px 1px 0 rgba(11, 9, 16, 0.55);
 }
 
 button.ghost,
 #btn-demo {
-  background: transparent;
+  background: #121624;
   color: var(--gold);
   border: 2px solid var(--gold);
+  box-shadow:
+    inset 2px 2px 0 #3a3354,
+    inset -2px -2px 0 #0b0910,
+    3px 3px 0 rgba(11, 9, 16, 0.55);
 }
 
 #btn-join,
@@ -160,12 +210,20 @@ button.ghost,
 #wire-btn {
   background: var(--cobalt);
   color: white;
+  box-shadow:
+    inset 2px 2px 0 #8bb6ff,
+    inset -2px -2px 0 #1e4fa8,
+    3px 3px 0 rgba(11, 9, 16, 0.55);
 }
 
 #loan-btn,
 #price-down {
   background: var(--crimson);
   color: white;
+  box-shadow:
+    inset 2px 2px 0 #ff8aa0,
+    inset -2px -2px 0 #8a1830,
+    3px 3px 0 rgba(11, 9, 16, 0.55);
 }
 
 input {
@@ -174,6 +232,37 @@ input {
   color: var(--gold);
   border: 2px solid var(--gold);
   text-transform: uppercase;
+  box-shadow: inset 2px 2px 0 #3a3354, 3px 3px 0 rgba(11, 9, 16, 0.45);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  padding: 0 3px;
+  background: #121624;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  font-style: normal;
+  font-size: 10px;
+}
+
+.badge.gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.badge.teal {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.badge.crimson {
+  border-color: var(--crimson);
+  color: var(--crimson);
 }
 
 .join {
@@ -202,8 +291,14 @@ input {
 }
 
 .pill {
-  background: rgba(20, 17, 29, 0.82);
-  border: 2px solid #3a3354;
+  display: flex;
+  align-items: center;
+  background: var(--slate);
+  border: 2px solid #455275;
+  box-shadow:
+    inset 2px 2px 0 #5a6788,
+    inset -2px -2px 0 #0b0910,
+    3px 3px 0 rgba(11, 9, 16, 0.45);
   padding: 6px 8px;
   font-size: 12px;
 }
@@ -229,8 +324,12 @@ input {
   top: 58px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(20, 17, 29, 0.92);
+  background: var(--slate);
   border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 2px var(--slate),
+    0 0 0 4px var(--gold),
+    4px 4px 0 rgba(11, 9, 16, 0.5);
   padding: 8px 14px;
   max-width: 720px;
   animation: slide 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -252,7 +351,7 @@ input {
   justify-content: center;
   align-items: flex-start;
   padding: 48px;
-  background: rgba(20, 17, 29, 0.88);
+  background: rgba(24, 29, 45, 0.9);
 }
 
 .receipt h2 {
@@ -298,5 +397,8 @@ input {
   .lobby {
     padding: 18px;
     overflow: auto;
+  }
+  .title-card {
+    padding: 16px;
   }
 }
